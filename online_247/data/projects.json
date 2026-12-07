@@ -1,6 +1,6 @@
 {
   "count": 19,
-  "updated_at": "2026-12-07 11:16:30",
+  "updated_at": "2026-12-07 16:59:44",
   "projects": [
     {
       "project_id": "A290",
@@ -84,11 +84,11 @@
       "display_name": "M337",
       "file_name": "M337PL.xlsx",
       "file_path": "data/M337.json",
-      "size_bytes": 622606,
-      "total_assemblies": 23,
+      "size_bytes": 1484794,
+      "total_assemblies": 219,
       "completed_assemblies": 0,
       "partial_assemblies": 23,
-      "not_received_assemblies": 0
+      "not_received_assemblies": 196
     },
     {
       "project_id": "S200",
