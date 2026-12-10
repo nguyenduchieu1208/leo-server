@@ -1,6 +1,6 @@
 {
-  "count": 19,
-  "updated_at": "2026-12-10 15:50:13",
+  "count": 18,
+  "updated_at": "2026-12-10 15:51:56",
   "projects": [
     {
       "project_id": "A290",
@@ -199,17 +199,6 @@
       "completed_assemblies": 0,
       "partial_assemblies": 0,
       "not_received_assemblies": 80
-    },
-    {
-      "project_id": "Mau_Excel_quan_ly_bien_ban_ban_giao",
-      "display_name": "[outputs\\01a1c0c1-0f11-75a1-968a-6810cefc2897] Mau_Excel_quan_ly_bien_ban_ban_giao",
-      "file_name": "Mau_Excel_quan_ly_bien_ban_ban_giao.xlsx",
-      "file_path": "data/Mau_Excel_quan_ly_bien_ban_ban_giao.json",
-      "size_bytes": 32406,
-      "total_assemblies": 13,
-      "completed_assemblies": 0,
-      "partial_assemblies": 0,
-      "not_received_assemblies": 13
     }
   ]
 }
