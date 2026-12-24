@@ -1,6 +1,6 @@
 {
-  "count": 25,
-  "updated_at": "2026-12-22 14:40:52",
+  "count": 26,
+  "updated_at": "2026-12-24 08:45:18",
   "projects": [
     {
       "project_id": "A286",
@@ -51,26 +51,26 @@
         "S4",
         "S5"
       ],
-      "updated_at": "15/07/2026 11:46"
+      "updated_at": "18/12/2026 14:46"
     },
     {
       "project_id": "A290",
       "file_name": "A290.xlsx",
       "data_path": "data_qlda/A290.json",
-      "total_items": 4620,
-      "total_qty": 5103,
-      "total_weight": 2978102.44,
-      "total_tons": 2978.1,
+      "total_items": 5162,
+      "total_qty": 5645,
+      "total_weight": 3273084.54,
+      "total_tons": 3273.08,
       "kpis": {
         "ga_lap": {
-          "sl": 4370.0,
-          "kl": 2849100.0,
-          "rate": 95.7
+          "sl": 4398.0,
+          "kl": 2976970.1,
+          "rate": 91.0
         },
         "han": {
-          "sl": 4348.0,
-          "kl": 2835467.2,
-          "rate": 95.2
+          "sl": 4378.0,
+          "kl": 2930821.5,
+          "rate": 89.5
         },
         "to_hop_thu": {
           "sl": 0,
@@ -78,14 +78,14 @@
           "rate": 0.0
         },
         "nghiem_thu": {
-          "sl": 4327.0,
-          "kl": 2717454.3,
-          "rate": 91.2
+          "sl": 4362.0,
+          "kl": 2793026.1,
+          "rate": 85.3
         },
         "ban_giao": {
-          "sl": 4157.0,
-          "kl": 2673513.7,
-          "rate": 89.8
+          "sl": 4251.0,
+          "kl": 2782771.5,
+          "rate": 85.0
         }
       },
       "hang_mucs": [
@@ -122,7 +122,7 @@
         "S4",
         "S5"
       ],
-      "updated_at": "09/12/2026 17:27"
+      "updated_at": "23/12/2026 09:25"
     },
     {
       "project_id": "A320",
@@ -149,14 +149,14 @@
           "rate": 7.2
         },
         "nghiem_thu": {
-          "sl": 178.0,
-          "kl": 94026.5,
-          "rate": 27.5
+          "sl": 181.0,
+          "kl": 100374.4,
+          "rate": 29.4
         },
         "ban_giao": {
-          "sl": 178.0,
-          "kl": 94026.5,
-          "rate": 27.5
+          "sl": 179.0,
+          "kl": 98159.0,
+          "rate": 28.7
         }
       },
       "hang_mucs": [
@@ -174,7 +174,7 @@
         "S3",
         "S4"
       ],
-      "updated_at": "09/12/2026 17:24"
+      "updated_at": "21/12/2026 08:21"
     },
     {
       "project_id": "B272",
@@ -454,18 +454,18 @@
       "data_path": "data_qlda/M304.json",
       "total_items": 2327,
       "total_qty": 2683,
-      "total_weight": 1407024.48,
-      "total_tons": 1407.02,
+      "total_weight": 1407036.98,
+      "total_tons": 1407.04,
       "kpis": {
         "ga_lap": {
-          "sl": 1156.0,
-          "kl": 1072988.9,
-          "rate": 76.3
+          "sl": 1279.0,
+          "kl": 1137730.8,
+          "rate": 80.9
         },
         "han": {
-          "sl": 1156.0,
-          "kl": 1072988.9,
-          "rate": 76.3
+          "sl": 1225.0,
+          "kl": 1110682.6,
+          "rate": 78.9
         },
         "to_hop_thu": {
           "sl": 0,
@@ -473,9 +473,9 @@
           "rate": 0.0
         },
         "nghiem_thu": {
-          "sl": 1154.0,
-          "kl": 1059874.0,
-          "rate": 75.3
+          "sl": 1204.0,
+          "kl": 1068385.6,
+          "rate": 75.9
         },
         "ban_giao": {
           "sl": 1154.0,
@@ -508,7 +508,7 @@
         "S3",
         "S4"
       ],
-      "updated_at": "09/12/2026 17:33"
+      "updated_at": "23/12/2026 17:39"
     },
     {
       "project_id": "M313",
@@ -565,14 +565,14 @@
       "total_tons": 289.75,
       "kpis": {
         "ga_lap": {
-          "sl": 2.0,
-          "kl": 4652.5,
-          "rate": 1.6
+          "sl": 18.0,
+          "kl": 80495.2,
+          "rate": 27.8
         },
         "han": {
-          "sl": 0,
-          "kl": 0.0,
-          "rate": 0.0
+          "sl": 12.0,
+          "kl": 44374.6,
+          "rate": 15.3
         },
         "to_hop_thu": {
           "sl": 0,
@@ -580,9 +580,9 @@
           "rate": 0.0
         },
         "nghiem_thu": {
-          "sl": 0,
-          "kl": 0.0,
-          "rate": 0.0
+          "sl": 1.0,
+          "kl": 4829.3,
+          "rate": 1.7
         },
         "ban_giao": {
           "sl": 0,
@@ -598,7 +598,7 @@
         "S2",
         "S4"
       ],
-      "updated_at": "09/12/2026 09:03"
+      "updated_at": "23/12/2026 13:36"
     },
     {
       "project_id": "S200",
@@ -801,35 +801,35 @@
       "project_id": "U285",
       "file_name": "U285.xlsx",
       "data_path": "data_qlda/U285.json",
-      "total_items": 837,
-      "total_qty": 2466,
-      "total_weight": 308370.36,
-      "total_tons": 308.37,
+      "total_items": 1048,
+      "total_qty": 2677,
+      "total_weight": 314797.66,
+      "total_tons": 314.8,
       "kpis": {
         "ga_lap": {
-          "sl": 950.0,
-          "kl": 206074.5,
-          "rate": 66.8
+          "sl": 1010.0,
+          "kl": 226595.0,
+          "rate": 72.0
         },
         "han": {
-          "sl": 938.0,
-          "kl": 199774.5,
-          "rate": 64.8
+          "sl": 995.0,
+          "kl": 224616.9,
+          "rate": 71.4
         },
         "to_hop_thu": {
-          "sl": 21.0,
-          "kl": 84476.7,
-          "rate": 27.4
+          "sl": 33.0,
+          "kl": 152780.3,
+          "rate": 48.5
         },
         "nghiem_thu": {
-          "sl": 876.0,
-          "kl": 145145.5,
-          "rate": 47.1
+          "sl": 896.0,
+          "kl": 184722.7,
+          "rate": 58.7
         },
         "ban_giao": {
-          "sl": 847.0,
-          "kl": 138527.8,
-          "rate": 44.9
+          "sl": 895.0,
+          "kl": 179206.1,
+          "rate": 56.9
         }
       },
       "hang_mucs": [
@@ -840,41 +840,41 @@
         "S2",
         "S4"
       ],
-      "updated_at": "09/12/2026 13:31"
+      "updated_at": "23/12/2026 11:01"
     },
     {
       "project_id": "U298",
       "file_name": "U298.xlsx",
       "data_path": "data_qlda/U298.json",
-      "total_items": 1242,
-      "total_qty": 3318,
-      "total_weight": 481270.6,
-      "total_tons": 481.27,
+      "total_items": 1260,
+      "total_qty": 3366,
+      "total_weight": 481620.18,
+      "total_tons": 481.62,
       "kpis": {
         "ga_lap": {
-          "sl": 223.0,
-          "kl": 139610.5,
-          "rate": 29.0
+          "sl": 334.0,
+          "kl": 198168.4,
+          "rate": 41.1
         },
         "han": {
-          "sl": 217.0,
-          "kl": 117477.8,
-          "rate": 24.4
+          "sl": 323.0,
+          "kl": 178003.4,
+          "rate": 37.0
         },
         "to_hop_thu": {
           "sl": 8.0,
-          "kl": 25276.5,
-          "rate": 5.3
+          "kl": 22532.7,
+          "rate": 4.7
         },
         "nghiem_thu": {
-          "sl": 191.0,
-          "kl": 12768.0,
-          "rate": 2.7
+          "sl": 297.0,
+          "kl": 70295.6,
+          "rate": 14.6
         },
         "ban_giao": {
-          "sl": 191.0,
-          "kl": 12768.0,
-          "rate": 2.7
+          "sl": 196.0,
+          "kl": 29239.0,
+          "rate": 6.1
         }
       },
       "hang_mucs": [
@@ -891,7 +891,7 @@
         "S3",
         "SUB1"
       ],
-      "updated_at": "09/12/2026 17:22"
+      "updated_at": "23/12/2026 18:10"
     },
     {
       "project_id": "U300",
@@ -903,9 +903,9 @@
       "total_tons": 241.97,
       "kpis": {
         "ga_lap": {
-          "sl": 0,
-          "kl": 0.0,
-          "rate": 0.0
+          "sl": 1.0,
+          "kl": 21551.8,
+          "rate": 8.9
         },
         "han": {
           "sl": 0,
@@ -936,10 +936,10 @@
       ],
       "phan_giaos": [
         "S1",
-        "S2",
-        "S3"
+        "S3",
+        "S4"
       ],
-      "updated_at": "08/12/2026 14:56"
+      "updated_at": "23/12/2026 18:57"
     },
     {
       "project_id": "U302",
@@ -1077,6 +1077,52 @@
       "updated_at": "11/08/2026 11:21"
     },
     {
+      "project_id": "U319",
+      "file_name": "U319.xlsx",
+      "data_path": "data_qlda/U319.json",
+      "total_items": 165,
+      "total_qty": 1002,
+      "total_weight": 183932.0,
+      "total_tons": 183.93,
+      "kpis": {
+        "ga_lap": {
+          "sl": 0,
+          "kl": 0.0,
+          "rate": 0.0
+        },
+        "han": {
+          "sl": 0,
+          "kl": 0.0,
+          "rate": 0.0
+        },
+        "to_hop_thu": {
+          "sl": 0,
+          "kl": 0.0,
+          "rate": 0.0
+        },
+        "nghiem_thu": {
+          "sl": 0,
+          "kl": 0.0,
+          "rate": 0.0
+        },
+        "ban_giao": {
+          "sl": 0,
+          "kl": 0.0,
+          "rate": 0.0
+        }
+      },
+      "hang_mucs": [
+        "CC Worrks U3",
+        "CO-SCR Duct U3"
+      ],
+      "phan_giaos": [
+        "S1",
+        "S3",
+        "S4"
+      ],
+      "updated_at": "23/12/2026 08:28"
+    },
+    {
       "project_id": "U330",
       "file_name": "U330.xlsx",
       "data_path": "data_qlda/U330.json",
@@ -1182,14 +1228,14 @@
       "total_tons": 489.67,
       "kpis": {
         "ga_lap": {
-          "sl": 66.0,
-          "kl": 457709.7,
-          "rate": 93.5
+          "sl": 69.0,
+          "kl": 489671.3,
+          "rate": 100.0
         },
         "han": {
-          "sl": 51.0,
-          "kl": 363397.6,
-          "rate": 74.2
+          "sl": 69.0,
+          "kl": 489671.3,
+          "rate": 100.0
         },
         "to_hop_thu": {
           "sl": 0,
@@ -1197,14 +1243,14 @@
           "rate": 0.0
         },
         "nghiem_thu": {
-          "sl": 44.0,
-          "kl": 316007.8,
-          "rate": 64.5
+          "sl": 68.0,
+          "kl": 465950.1,
+          "rate": 95.2
         },
         "ban_giao": {
-          "sl": 44.0,
-          "kl": 316007.8,
-          "rate": 64.5
+          "sl": 66.0,
+          "kl": 437878.1,
+          "rate": 89.4
         }
       },
       "hang_mucs": [
@@ -1217,7 +1263,7 @@
         "S3",
         "S4"
       ],
-      "updated_at": "09/12/2026 17:21"
+      "updated_at": "23/12/2026 10:18"
     }
   ]
 }
