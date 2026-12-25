@@ -1,16 +1,16 @@
 {
   "count": 15,
-  "updated_at": "2026-12-24 09:09:49",
+  "updated_at": "2026-12-25 16:47:27",
   "projects": [
     {
       "project_id": "A290",
       "display_name": "A290",
       "file_name": "A290PL.xlsx",
       "file_path": "data/A290.json",
-      "size_bytes": 6306441,
+      "size_bytes": 6318799,
       "total_assemblies": 1639,
-      "completed_assemblies": 1531,
-      "partial_assemblies": 64,
+      "completed_assemblies": 1534,
+      "partial_assemblies": 61,
       "not_received_assemblies": 44
     },
     {
@@ -18,7 +18,7 @@
       "display_name": "A320",
       "file_name": "A320PL.xlsx",
       "file_path": "data/A320.json",
-      "size_bytes": 1018947,
+      "size_bytes": 1046908,
       "total_assemblies": 195,
       "completed_assemblies": 65,
       "partial_assemblies": 48,
@@ -62,7 +62,7 @@
       "display_name": "M304",
       "file_name": "M304PL.xlsx",
       "file_path": "data/M304.json",
-      "size_bytes": 12617395,
+      "size_bytes": 12622228,
       "total_assemblies": 1493,
       "completed_assemblies": 1023,
       "partial_assemblies": 349,
@@ -73,11 +73,11 @@
       "display_name": "M337",
       "file_name": "M337PL.xlsx",
       "file_path": "data/M337.json",
-      "size_bytes": 1513390,
-      "total_assemblies": 219,
+      "size_bytes": 1627870,
+      "total_assemblies": 231,
       "completed_assemblies": 39,
-      "partial_assemblies": 64,
-      "not_received_assemblies": 116
+      "partial_assemblies": 69,
+      "not_received_assemblies": 123
     },
     {
       "project_id": "S200",
@@ -95,33 +95,33 @@
       "display_name": "U285",
       "file_name": "U285PL.xlsx",
       "file_path": "data/U285.json",
-      "size_bytes": 7149832,
+      "size_bytes": 7180526,
       "total_assemblies": 447,
       "completed_assemblies": 201,
-      "partial_assemblies": 138,
-      "not_received_assemblies": 108
+      "partial_assemblies": 147,
+      "not_received_assemblies": 99
     },
     {
       "project_id": "U298",
       "display_name": "U298",
       "file_name": "U298PL.xlsx",
       "file_path": "data/U298.json",
-      "size_bytes": 2370714,
+      "size_bytes": 2374823,
       "total_assemblies": 703,
-      "completed_assemblies": 385,
-      "partial_assemblies": 66,
-      "not_received_assemblies": 252
+      "completed_assemblies": 387,
+      "partial_assemblies": 65,
+      "not_received_assemblies": 251
     },
     {
       "project_id": "U300",
       "display_name": "U300",
       "file_name": "U300PL.xlsx",
       "file_path": "data/U300.json",
-      "size_bytes": 1267366,
+      "size_bytes": 1273113,
       "total_assemblies": 212,
-      "completed_assemblies": 49,
-      "partial_assemblies": 43,
-      "not_received_assemblies": 120
+      "completed_assemblies": 57,
+      "partial_assemblies": 41,
+      "not_received_assemblies": 114
     },
     {
       "project_id": "U324",
@@ -139,7 +139,7 @@
       "display_name": "U330",
       "file_name": "U330PL.xlsx",
       "file_path": "data/U330.json",
-      "size_bytes": 563283,
+      "size_bytes": 564109,
       "total_assemblies": 42,
       "completed_assemblies": 0,
       "partial_assemblies": 20,
@@ -150,7 +150,7 @@
       "display_name": "V314",
       "file_name": "V314PL.xlsx",
       "file_path": "data/V314.json",
-      "size_bytes": 3718390,
+      "size_bytes": 3723190,
       "total_assemblies": 242,
       "completed_assemblies": 64,
       "partial_assemblies": 116,
@@ -161,11 +161,11 @@
       "display_name": "a320 tăng cứng kiện",
       "file_name": "a320 tăng cứng kiện.xlsx",
       "file_path": "data/a320 tăng cứng kiện.json",
-      "size_bytes": 30108,
-      "total_assemblies": 116,
+      "size_bytes": 31442,
+      "total_assemblies": 118,
       "completed_assemblies": 0,
       "partial_assemblies": 0,
-      "not_received_assemblies": 116
+      "not_received_assemblies": 118
     }
   ]
 }
