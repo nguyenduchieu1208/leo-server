@@ -1,13 +1,13 @@
 {
   "count": 16,
-  "updated_at": "2026-12-29 08:45:14",
+  "updated_at": "2026-12-29 10:38:13",
   "projects": [
     {
       "project_id": "A290",
       "display_name": "A290",
       "file_name": "A290PL.xlsx",
       "file_path": "data/A290.json",
-      "size_bytes": 6332643,
+      "size_bytes": 6327506,
       "total_assemblies": 1639,
       "completed_assemblies": 1534,
       "partial_assemblies": 61,
@@ -18,11 +18,11 @@
       "display_name": "A320",
       "file_name": "A320PL.xlsx",
       "file_path": "data/A320.json",
-      "size_bytes": 1027107,
+      "size_bytes": 1028816,
       "total_assemblies": 195,
       "completed_assemblies": 65,
-      "partial_assemblies": 48,
-      "not_received_assemblies": 82
+      "partial_assemblies": 49,
+      "not_received_assemblies": 81
     },
     {
       "project_id": "B272",
@@ -95,10 +95,10 @@
       "display_name": "U285",
       "file_name": "U285PL.xlsx",
       "file_path": "data/U285.json",
-      "size_bytes": 7198210,
+      "size_bytes": 7206895,
       "total_assemblies": 447,
-      "completed_assemblies": 204,
-      "partial_assemblies": 147,
+      "completed_assemblies": 213,
+      "partial_assemblies": 138,
       "not_received_assemblies": 96
     },
     {
@@ -106,18 +106,18 @@
       "display_name": "U298",
       "file_name": "U298PL.xlsx",
       "file_path": "data/U298.json",
-      "size_bytes": 2381625,
+      "size_bytes": 2382051,
       "total_assemblies": 703,
-      "completed_assemblies": 404,
+      "completed_assemblies": 411,
       "partial_assemblies": 65,
-      "not_received_assemblies": 234
+      "not_received_assemblies": 227
     },
     {
       "project_id": "U300",
       "display_name": "U300",
       "file_name": "U300PL.xlsx",
       "file_path": "data/U300.json",
-      "size_bytes": 1277043,
+      "size_bytes": 1278182,
       "total_assemblies": 212,
       "completed_assemblies": 59,
       "partial_assemblies": 39,
@@ -128,7 +128,7 @@
       "display_name": "U319",
       "file_name": "U319PL.xlsx",
       "file_path": "data/U319.json",
-      "size_bytes": 1465575,
+      "size_bytes": 1466691,
       "total_assemblies": 306,
       "completed_assemblies": 5,
       "partial_assemblies": 37,
@@ -150,18 +150,18 @@
       "display_name": "U330",
       "file_name": "U330PL.xlsx",
       "file_path": "data/U330.json",
-      "size_bytes": 564820,
+      "size_bytes": 565472,
       "total_assemblies": 42,
-      "completed_assemblies": 0,
-      "partial_assemblies": 21,
-      "not_received_assemblies": 21
+      "completed_assemblies": 2,
+      "partial_assemblies": 20,
+      "not_received_assemblies": 20
     },
     {
       "project_id": "V314",
       "display_name": "V314",
       "file_name": "V314PL.xlsx",
       "file_path": "data/V314.json",
-      "size_bytes": 3723190,
+      "size_bytes": 3726960,
       "total_assemblies": 242,
       "completed_assemblies": 64,
       "partial_assemblies": 116,
