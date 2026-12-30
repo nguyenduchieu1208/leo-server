@@ -148,11 +148,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     lucide.createIcons();
     await loadServerInfo();
     setInterval(loadServerInfo, 15000); // Giãn tần suất polling để không gây nghẽn mạng
-    
+    setupEventListeners();
+    setupAnnouncementEvents();
     await loadProjectsList();
     await loadAnnouncements();
-    setupAnnouncementEvents();
-    setupEventListeners();
 });
 
 // Hiển thị giao diện Chế độ Online 24/24 Cloud
@@ -335,7 +334,7 @@ async function loadProjectsList(preferredFilePath = null) {
         if (targetFile) {
             select.value = targetFile;
             if (compactSelectProj) compactSelectProj.value = targetFile;
-            await loadProjectData(targetFile, true);
+            await loadProjectData(targetFile);
         }
     } catch (e) {
         select.innerHTML = '<option value="">Lỗi nạp danh sách file PL</option>';
@@ -345,6 +344,10 @@ async function loadProjectsList(preferredFilePath = null) {
 
 // 3. Tải chi tiết dữ liệu dự án
 async function loadProjectData(filePath, forceReload = false) {
+    const requestId = (state.projectRequestId || 0) + 1;
+    state.projectRequestId = requestId;
+    state.projectData = null;
+    state.filteredAssemblies = [];
     const container = document.getElementById('assemblies-container');
     container.innerHTML = `
         <div class="text-center py-16 bg-white border border-slate-200 rounded-2xl shadow-xs">
@@ -390,9 +393,11 @@ async function loadProjectData(filePath, forceReload = false) {
             }
         }
 
+        if (state.projectRequestId !== requestId) return;
         state.projectData = projData;
         state.currentProject = (filePath.split('/').pop() || '').split('\\').pop().replace('PL.xlsx', '').replace('.xlsx', '').replace('.json', '');
         state.expandedAssemblies.clear();
+        state.partsExpandedAll.clear();
         state.selectedDate = 'all';
         state.selectedSheet = 'all';
         state.visibleCount = 35;
@@ -409,6 +414,7 @@ async function loadProjectData(filePath, forceReload = false) {
         if (state.activeTab === 'qlda') initOrRenderQlda();
 
     } catch (e) {
+        if (state.projectRequestId !== requestId) return;
         container.innerHTML = `
             <div class="p-8 text-center bg-red-50 border border-red-200 rounded-2xl text-red-800">
                 <i data-lucide="alert-circle" class="w-10 h-10 mx-auto mb-2 text-red-600"></i>
@@ -735,11 +741,11 @@ const renderDatePills = renderDateSelector;
 
 // Hàm đánh dấu nổi bật từ khóa tìm kiếm (Highlight Search)
 function highlightText(text, query) {
-    if (!text || !query) return text !== undefined && text !== null ? String(text) : '';
-    const str = String(text);
-    const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-    const regex = new RegExp(`(${escaped})`, 'gi');
-    return str.replace(regex, '<mark class="bg-amber-200 text-amber-950 font-bold px-0.5 rounded-xs">$1</mark>');
+    const value = String(text ?? '');
+    if (!query) return escapeHtml(value);
+    const index = value.toLocaleLowerCase('vi').indexOf(String(query).toLocaleLowerCase('vi'));
+    if (index < 0) return escapeHtml(value);
+    return escapeHtml(value.slice(0,index)) + '<mark class="search-hit">' + escapeHtml(value.slice(index,index+query.length)) + '</mark>' + escapeHtml(value.slice(index+query.length));
 }
 
 // Hàm hiển thị dải tiến độ từng Hạng mục (Sheet Progress Breakdown)
@@ -856,32 +862,15 @@ function applyFiltersAndRender(resetPagination = true) {
         assemblies = assemblies.filter(a => a.sheet === state.selectedSheet);
     }
 
-    // Lọc theo Tìm kiếm & Tự động mở rộng cấu kiện khớp BTP con
-    let matchingAssyIds = null;
-    if (state.searchQuery) {
-        const q = state.searchQuery.toLowerCase();
-        matchingAssyIds = new Set();
-        assemblies = assemblies.filter(a => {
-            const matchAssy = a.assembly_no.toLowerCase().includes(q) || 
-                              a.dwg.toLowerCase().includes(q) || 
-                              a.size.toLowerCase().includes(q);
-            const matchParts = a.parts && a.parts.some(p => 
-                (p.part_no && p.part_no.toLowerCase().includes(q)) || 
-                (p.part_cut && p.part_cut.toLowerCase().includes(q)) || 
-                (p.size && p.size.toLowerCase().includes(q)) ||
-                (p.material && p.material.toLowerCase().includes(q)) ||
-                (p.ghi_chu && p.ghi_chu.toLowerCase().includes(q))
-            );
-            if (matchParts) {
-                state.expandedAssemblies.add(a.id);
-            }
-            if (matchAssy || matchParts) {
-                matchingAssyIds.add(a.id);
-                return true;
-            }
-            return false;
-        });
+    // A new query starts with matching details only; the parent opens the full assembly.
+    if (state.lastSearchQuery !== state.searchQuery) {
+        state.expandedAssemblies.clear();
+        state.partsExpandedAll.clear();
+        state.lastSearchQuery = state.searchQuery;
     }
+    state.searchMatches = AssemblyReports.search(assemblies, state.searchQuery);
+    let matchingAssyIds = state.searchQuery ? new Set(state.searchMatches.keys()) : null;
+    if (matchingAssyIds) assemblies = assemblies.filter(a => matchingAssyIds.has(a.id));
 
     // Lọc theo trạng thái đồng bộ
     if (state.selectedStatus !== 'all') {
@@ -904,6 +893,10 @@ function applyFiltersAndRender(resetPagination = true) {
     // Lọc theo Ngày nhận
     if (state.selectedDate !== 'all') {
         assemblies = assemblies.filter(a => {
+            const match = state.searchMatches?.get(a.id);
+            if (state.searchQuery && match && !match.parent) {
+                return match.parts.some(p => Number(p.dates_received?.[state.selectedDate] || 0) > 0);
+            }
             return a.daily_received && a.daily_received[state.selectedDate] > 0;
         });
     }
@@ -931,50 +924,24 @@ function buildPartsTableHtml(assy) {
     const completedPartsCount = assy.parts.filter(p => p.is_fully_received).length;
     const missingPartsCount = totalPartsCount - completedPartsCount;
 
-    // Kiểm tra xem cấu kiện này có đang được mở rộng xem tất cả BTP hay không
-    const isShowingAllParts = (state.partsExpandedAll && state.partsExpandedAll.has(assy.id)) || (state.selectedStatus !== 'missing');
-
+    const isShowingAllParts = state.partsExpandedAll.has(assy.id);
     let displayParts = assy.parts;
     let partsFilterNotice = '';
-
-    if (state.selectedStatus === 'missing' && completedPartsCount > 0) {
-        if (!isShowingAllParts) {
-            // Khi chưa bấm mở rộng: chỉ hiện BTP còn thiếu, hoặc BTP khớp từ khóa tìm kiếm
-            displayParts = assy.parts.filter(p => {
-                if (!p.is_fully_received) return true;
-                if (state.searchQuery) {
-                    const q = state.searchQuery.toLowerCase();
-                    return (p.part_no && p.part_no.toLowerCase().includes(q)) || 
-                           (p.part_cut && p.part_cut.toLowerCase().includes(q)) || 
-                           (p.size && p.size.toLowerCase().includes(q)) ||
-                           (p.material && p.material.toLowerCase().includes(q)) ||
-                           (p.ghi_chu && p.ghi_chu.toLowerCase().includes(q));
-                }
-                return false;
-            });
-
-            partsFilterNotice = `
-                <div class="flex flex-wrap items-center justify-between gap-2 p-2 sm:px-3 mb-2 bg-amber-50/90 border border-amber-200/90 rounded-xl text-[11px] text-amber-950">
-                    <div class="flex items-center gap-1.5 font-medium">
-                        <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
-                        <span>Đang ẩn <strong>${completedPartsCount}</strong> BTP đã đủ 100% (Chỉ hiện <strong>${displayParts.length}</strong> BTP thiếu/khớp tìm kiếm)</span>
-                    </div>
-                    <button type="button" class="btn-toggle-part-details px-2.5 py-1 bg-white hover:bg-amber-100 border border-amber-300 text-amber-900 rounded-lg font-bold text-xs shadow-2xs transition cursor-pointer active:scale-95" data-assy-id="${assy.id}">
-                        📂 Mở rộng xem tất cả (${totalPartsCount} BTP)
-                    </button>
-                </div>
-            `;
-        } else {
-            // Đã mở rộng xem tất cả: hiện đầy đủ và có nút thu gọn lại
-            partsFilterNotice = `
-                <div class="flex flex-wrap items-center justify-between gap-2 p-2 sm:px-3 mb-2 bg-slate-100 border border-slate-200 rounded-xl text-[11px] text-slate-700">
-                    <span>Đang hiển thị toàn bộ <strong>${totalPartsCount}</strong> BTP (gồm <strong>${completedPartsCount}</strong> đã đủ và <strong>${missingPartsCount}</strong> còn thiếu).</span>
-                    <button type="button" class="btn-toggle-part-details px-2.5 py-1 bg-white hover:bg-slate-200 border border-slate-300 text-slate-800 rounded-lg font-bold text-xs shadow-2xs transition cursor-pointer active:scale-95" data-assy-id="${assy.id}">
-                        [-] Thu gọn (Chỉ hiện BTP thiếu)
-                    </button>
-                </div>
-            `;
+    if (!isShowingAllParts) {
+        if (state.searchQuery) {
+            displayParts = state.searchMatches?.get(assy.id)?.parts || [];
+        } else if (state.selectedStatus === 'missing') {
+            displayParts = displayParts.filter(p => AssemblyReports.quantities(p).missing > 0);
         }
+        if (state.selectedDate !== 'all') {
+            displayParts = displayParts.filter(p => Number(p.dates_received?.[state.selectedDate] || 0) > 0);
+        }
+    }
+    if (displayParts.length !== totalPartsCount || isShowingAllParts) {
+        partsFilterNotice = `<div class="parts-scope-notice"><span>${isShowingAllParts
+            ? `Toàn bộ <strong>${totalPartsCount}</strong> chi tiết của cấu kiện chính`
+            : `Hiển thị <strong>${displayParts.length}/${totalPartsCount}</strong> chi tiết ${state.searchQuery ? 'khớp tìm kiếm' : 'theo bộ lọc'}. Bấm cấu kiện chính để xem toàn bộ.`}</span>
+            <button type="button" class="btn-toggle-part-details" data-assy-id="${escapeHtml(assy.id)}">${isShowingAllParts ? 'Quay lại kết quả lọc' : 'Xem toàn bộ cấu kiện'}</button></div>`;
     }
 
     return `
@@ -1163,7 +1130,8 @@ function renderAssemblies() {
     const visibleAssemblies = assemblies.slice(0, state.visibleCount);
     
     let htmlBuffer = visibleAssemblies.map(assy => {
-        const isExpanded = state.expandedAssemblies.has(assy.id);
+        const isSearchPreview = Boolean(state.searchQuery && state.searchMatches?.get(assy.id)?.parts.length);
+        const isExpanded = state.expandedAssemblies.has(assy.id) || isSearchPreview;
         const displayRate = assy.completion_rate;
         const displayReceivedParts = assy.received_parts_count;
         
@@ -1186,9 +1154,9 @@ function renderAssemblies() {
         const detailsContent = isExpanded ? buildPartsTableHtml(assy) : '';
 
         return `
-            <div class="bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs hover:border-slate-300 transition w-full max-w-full" id="card-${assy.id}">
+            <div class="assembly-card bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-xs hover:border-slate-300 transition w-full max-w-full" id="card-${assy.id}">
                 <!-- Assembly Header Row -->
-                <div class="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 cursor-pointer select-none assy-header bg-white hover:bg-slate-50/80 transition w-full max-w-full" data-id="${assy.id}">
+                <div class="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-3 cursor-pointer select-none assy-header bg-white hover:bg-slate-50/80 transition w-full max-w-full" data-id="${escapeHtml(assy.id)}" role="button" tabindex="0" aria-expanded="${state.partsExpandedAll.has(assy.id)}" aria-controls="details-${escapeHtml(assy.id)}">
                     <div class="flex items-center space-x-2 sm:space-x-3 min-w-0 max-w-full">
                         <button class="w-7 h-7 shrink-0 rounded-lg bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-700 transition chevron-btn pointer-events-none">
                             <span class="chevron-icon">${chevron}</span>
@@ -1199,7 +1167,7 @@ function renderAssemblies() {
                                 <span class="text-[11px] sm:text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-mono font-bold break-all">${highlightText(assy.dwg, state.searchQuery)}</span>
                                 <span class="text-[11px] sm:text-xs text-slate-500 font-mono break-all">${highlightText(assy.size, state.searchQuery)}</span>
                             </div>
-                            <p class="text-xs text-slate-500 mt-0.5 font-medium truncate">Sheet: <span class="text-blue-700 font-mono font-semibold">${assy.sheet}</span> • Gồm <strong class="text-slate-900">${assy.total_parts_count}</strong> BTP con</p>
+                            <p class="text-xs text-slate-500 mt-0.5 font-medium truncate">Cấu kiện chính · Hạng mục: <span class="text-blue-700 font-mono font-semibold">${assy.sheet}</span> • Gồm <strong class="text-slate-900">${assy.total_parts_count}</strong> BTP con</p>
                         </div>
                     </div>
 
@@ -1221,6 +1189,8 @@ function renderAssemblies() {
                     </div>
                 </div>
 
+                <div class="assembly-actions"><span>${state.searchQuery && !state.partsExpandedAll.has(assy.id) ? 'Kết quả tìm kiếm · Bấm tên cấu kiện để xem tất cả chi tiết' : 'Theo dõi đủ / thiếu và lịch sử nhận từng chi tiết'}</span>
+                    <button type="button" class="btn-assembly-report" data-id="${escapeHtml(assy.id)}">In / Xuất cấu kiện</button></div>
                 <!-- Child BTP Table (Lazy-rendered) -->
                 <div class="assy-details border-t border-slate-200 bg-slate-50/50 p-2 sm:p-4 max-w-full overflow-hidden ${isExpanded ? '' : 'hidden'}" id="details-${assy.id}" ${isExpanded ? 'data-rendered="true"' : ''}>
                     ${detailsContent}
@@ -1258,33 +1228,28 @@ function renderAssemblies() {
 
     attachPartDetailsToggleEvents(container);
 
-    // Gắn sự kiện Click mở/đóng từng cấu kiện
+    container.querySelectorAll('.btn-assembly-report').forEach(button => {
+        button.onclick = () => {
+            const assy = state.projectData.assemblies.find(a => a.id === button.dataset.id);
+            if (assy) AssemblyReports.preview([assy]);
+        };
+    });
     container.querySelectorAll('.assy-header').forEach(header => {
-        header.addEventListener('click', function(e) {
-            const id = this.dataset.id;
-            const details = document.getElementById(`details-${id}`);
-            const icon = this.querySelector('.chevron-icon');
-            if (!details) return;
-
-            const isCurrentlyHidden = details.classList.contains('hidden');
-            if (isCurrentlyHidden) {
+        const toggle = () => {
+            const id = header.dataset.id;
+            if (!state.partsExpandedAll.has(id)) {
                 state.expandedAssemblies.add(id);
-                // Nếu chưa từng render nội dung table thì tạo ngay lúc này
-                if (!details.dataset.rendered) {
-                    const targetAssy = state.filteredAssemblies.find(a => a.id === id);
-                    if (targetAssy) {
-                        details.innerHTML = buildPartsTableHtml(targetAssy);
-                        details.dataset.rendered = "true";
-                        attachPartDetailsToggleEvents(details);
-                    }
-                }
-                details.classList.remove('hidden');
-                if (icon) icon.innerHTML = SVG_ICONS.chevronDown;
+                state.partsExpandedAll.add(id);
             } else {
                 state.expandedAssemblies.delete(id);
-                details.classList.add('hidden');
-                if (icon) icon.innerHTML = SVG_ICONS.chevronRight;
+                state.partsExpandedAll.delete(id);
             }
+            renderAssemblies();
+        };
+        header.addEventListener('click', toggle);
+        header.addEventListener('keydown', event => {
+            if (event.target !== header) return;
+            if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle(); }
         });
     });
 
@@ -3044,272 +3009,11 @@ function setupEventListeners() {
         });
     }
 
-    // Xuất file Excel & CSV
+    // The shared exporter keeps the server and online A–AG layout identical.
     function handleExport(mode) {
-        const curFile = document.getElementById('select-project').value;
-        if (!curFile) {
-            alert("Vui lòng chọn một file dự án trước khi xuất file!");
-            return;
-        }
-
-        const formatSelect = document.getElementById('select-export-format');
-        const format = formatSelect ? formatSelect.value : 'xlsx';
-        const formatLabel = format === 'csv' ? 'CSV' : 'Excel';
-
-        const btn = mode === 'missing' 
-            ? document.getElementById('btn-export-missing') 
-            : document.getElementById('btn-export-full');
-
-        const originalHtml = btn ? btn.innerHTML : '';
-        if (btn) {
-            btn.disabled = true;
-            btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin inline mr-1"></i> Đang tạo file ${formatLabel}...`;
-            lucide.createIcons();
-        }
-
-        if (state.isStaticMode) {
-            exportClientSide(mode, format);
-            setTimeout(() => {
-                if (btn) {
-                    btn.disabled = false;
-                    btn.innerHTML = originalHtml;
-                    lucide.createIcons();
-                }
-            }, 500);
-            return;
-        }
-
-        const targetSheetParam = state.selectedSheet && state.selectedSheet !== 'all' 
-            ? `&target_sheet=${encodeURIComponent(state.selectedSheet)}` 
-            : '';
-
-        const endpoint = format === 'csv' ? '/api/export-csv' : '/api/export-excel';
-        const exportUrl = `${endpoint}?file_path=${encodeURIComponent(curFile)}&mode=${mode}${targetSheetParam}&format=${format}`;
-        window.location.href = exportUrl;
-
-        setTimeout(() => {
-            if (btn) {
-                btn.disabled = false;
-                btn.innerHTML = originalHtml;
-                lucide.createIcons();
-            }
-        }, 2500);
+        return AssemblyReports.exportFile({mode, format: document.getElementById('select-export-format')?.value || 'xlsx'});
     }
-
-    // Xuất file Client-side dành cho bản Online 24/24 (Không cần Python Server)
-    function exportClientSide(mode, format) {
-        if (!state.projectData || !state.projectData.assemblies) {
-            alert("Chưa có dữ liệu để xuất file!");
-            return;
-        }
-        const headers = [
-            "STT",
-            "Hạng Mục (Sheet)",
-            "Cấu Kiện Mẹ (Assembly)",
-            "Tên Cấu Kiện",
-            "Bản Vẽ (Drawing)",
-            "Số Lượng Mẹ",
-            "Tình Trạng Cấu Kiện",
-            "Mã BTP (Part No)",
-            "Mã Cắt (Cutting Mark)",
-            "Tên Chi Tiết (Description)",
-            "Chủng Loại",
-            "Quy Cách (Size)",
-            "Chiều Dài (mm)",
-            "Vật Liệu",
-            "Đơn Vị (DVG)",
-            "Đơn Vị Giao (Tổ)",
-            "SL Cấu Kiện (Qty/Assy)",
-            "SL Thiết Kế (Total Qty)",
-            "Đã Nhận",
-            "Còn Thiếu",
-            "Đơn Trọng (kg)",
-            "KL Thiếu (kg)",
-            "Kiểm Tra Nối (Ktra Nối)",
-            "Kế Hoạch Cắt (CP No)",
-            "Tình Trạng BTP",
-            "Ghi Chú"
-        ];
-
-        const rows = [];
-        const targetSheet = state.selectedSheet;
-        let sttCounter = 1;
-
-        state.projectData.assemblies.forEach(assy => {
-            if (targetSheet && targetSheet !== 'all' && assy.sheet !== targetSheet) return;
-            const assyNo = assy.assembly_no || assy.as_symbol || "";
-            const assyName = assy.description || assy.as_name || "";
-            const assyQty = assy.as_qty || assy.assembly_qty || 1;
-            const dwg = assy.dwg || "";
-            const assyStatus = assy.status === 'completed' ? "ĐỦ 100%" : `THIẾU (${assy.completion_rate || 0}%)`;
-
-            (assy.parts || []).forEach(p => {
-                const tqtyVal = p.tqty !== undefined ? p.tqty : (p.total_qty || 0);
-                const daNhanVal = p.da_nhan || 0;
-                const conThieu = p.con_thieu !== undefined ? p.con_thieu : Math.max(0, tqtyVal - daNhanVal);
-                if (mode === 'missing' && conThieu <= 0) return;
-
-                const sa = p.shape_analysis || {};
-                let statusText = "Đã nhận đủ";
-                if (conThieu > 0) {
-                    statusText = sa.has_length_issue ? "Chưa đủ chiều dài" : `Còn thiếu ${conThieu}`;
-                }
-
-                const uweightVal = p.uweight !== undefined && p.uweight > 0 ? (Math.round(p.uweight * 100) / 100) : "-";
-                const conThieuWeight = conThieu > 0 ? (Math.round((p.con_thieu_weight !== undefined ? p.con_thieu_weight : (conThieu * (p.uweight || 0))) * 10) / 10) : "-";
-
-                const ktraNoiVal = p.ktra_noi || "";
-                const notes = [];
-                if (ktraNoiVal) notes.push(`Ktra nối: ${ktraNoiVal}`);
-                if (sa.has_length_issue) notes.push("Chưa đủ chiều dài");
-                if (p.remark) notes.push(p.remark);
-                if (p.ghi_chu && !notes.includes(p.ghi_chu)) notes.push(p.ghi_chu);
-                const ghiChu = notes.join(" | ");
-
-                rows.push([
-                    sttCounter++,
-                    assy.sheet || "",
-                    assyNo,
-                    assyName,
-                    dwg,
-                    assyQty,
-                    assyStatus,
-                    p.part_no || "",
-                    p.part_cut || p.display_name || "",
-                    p.description || p.desc || "",
-                    p.chung_loai || p.part_type || "",
-                    p.size || p.spec || "",
-                    p.length || "",
-                    p.material || "",
-                    p.dvg || "",
-                    p.don_vi_giao || "",
-                    p.qty !== undefined ? p.qty : (p.qty_per_assy || 0),
-                    tqtyVal,
-                    daNhanVal,
-                    conThieu,
-                    uweightVal,
-                    conThieuWeight,
-                    ktraNoiVal,
-                    sa.cutting_no || p.cutting_no || "",
-                    statusText,
-                    ghiChu
-                ]);
-            });
-        });
-
-        const projCode = state.currentProject || "DuAn";
-        const sheetSuffix = targetSheet && targetSheet !== 'all' ? `_${targetSheet}` : "_TatCaHangMuc";
-        const modePrefix = mode === 'full' ? "BTP_FullTier" : "BTP_ConThieu";
-
-        if (format === 'xlsx' && window.XLSX) {
-            const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
-            
-            const borderThin = {
-                top: { style: 'thin', color: { rgb: 'CBD5E1' } },
-                bottom: { style: 'thin', color: { rgb: 'CBD5E1' } },
-                left: { style: 'thin', color: { rgb: 'CBD5E1' } },
-                right: { style: 'thin', color: { rgb: 'CBD5E1' } }
-            };
-
-            // Style Hàng 1: Tiêu đề Navy Blue AMECC chuyên nghiệp
-            for (let c = 0; c < headers.length; c++) {
-                const addr = XLSX.utils.encode_cell({ r: 0, c });
-                if (ws[addr]) {
-                    ws[addr].s = {
-                        fill: { fgColor: { rgb: '1E3A8A' } },
-                        font: { name: 'Arial', sz: 10, bold: true, color: { rgb: 'FFFFFF' } },
-                        alignment: { horizontal: 'center', vertical: 'center', wrapText: true },
-                        border: borderThin
-                    };
-                }
-            }
-
-            // Style Hàng dữ liệu: Viền kẻ toàn bộ, căn lề, định dạng số, làm nổi bật chi tiết thiếu
-            for (let r = 1; r <= rows.length; r++) {
-                const isEven = (r % 2 === 0);
-                const rowBg = isEven ? 'F8FAFC' : 'FFFFFF';
-                const rowData = rows[r - 1];
-                const conThieuVal = rowData[19];
-
-                for (let c = 0; c < headers.length; c++) {
-                    const addr = XLSX.utils.encode_cell({ r, c });
-                    if (!ws[addr]) ws[addr] = { t: 's', v: '' };
-
-                    const isNum = typeof ws[addr].v === 'number';
-                    const isRight = [5, 12, 16, 17, 18, 19, 20, 21].includes(c) || isNum;
-                    const isCenter = [0, 6, 10, 13, 14, 22].includes(c);
-                    let cellFill = rowBg;
-                    let cellFont = { name: 'Arial', sz: 10, color: { rgb: '1E293B' } };
-
-                    // Nổi bật cột còn thiếu bằng màu đỏ cảnh báo
-                    if (c === 19 && typeof conThieuVal === 'number' && conThieuVal > 0) {
-                        cellFill = 'FEE2E2';
-                        cellFont = { name: 'Arial', sz: 10, bold: true, color: { rgb: 'DC2626' } };
-                    }
-
-                    ws[addr].s = {
-                        fill: { fgColor: { rgb: cellFill } },
-                        font: cellFont,
-                        alignment: { 
-                            horizontal: isRight ? 'right' : (isCenter ? 'center' : 'left'), 
-                            vertical: 'center' 
-                        },
-                        border: borderThin,
-                        numFmt: isNum ? '#,##0' : undefined
-                    };
-                }
-            }
-
-            ws['!autofilter'] = { ref: `A1:Z${rows.length + 1}` };
-            ws['!freeze'] = { ySplit: 1 };
-            ws['!rows'] = [{ hpt: 28 }, ...rows.map(() => ({ hpt: 20 }))];
-            ws['!cols'] = [
-                { wch: 6 },  // STT
-                { wch: 16 }, // Sheet
-                { wch: 22 }, // Assembly No
-                { wch: 20 }, // Assembly Name
-                { wch: 22 }, // Dwg
-                { wch: 12 }, // Qty Assy
-                { wch: 18 }, // Status Assy
-                { wch: 18 }, // Part No
-                { wch: 24 }, // Cutting Mark
-                { wch: 24 }, // Description (Tên chi tiết)
-                { wch: 14 }, // Chủng Loại
-                { wch: 20 }, // Size
-                { wch: 14 }, // Length
-                { wch: 14 }, // Material
-                { wch: 12 }, // DVG
-                { wch: 16 }, // Don vi giao
-                { wch: 14 }, // Qty/Assy
-                { wch: 14 }, // Total Qty
-                { wch: 12 }, // Da nhan
-                { wch: 14 }, // Con thieu
-                { wch: 13 }, // U.Weight
-                { wch: 14 }, // Con thieu weight
-                { wch: 14 }, // Ktra noi
-                { wch: 22 }, // Cutting No
-                { wch: 22 }, // Status BTP
-                { wch: 35 }  // Ghi chu
-            ];
-            const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, "ChiTietBTP");
-            XLSX.writeFile(wb, `${modePrefix}_${projCode}${sheetSuffix}.xlsx`);
-        } else {
-            // Xuất CSV UTF-8 với BOM mở ngay trên Excel tiếng Việt không lỗi font
-            const csvRows = [headers, ...rows].map(r => 
-                r.map(c => `"${String(c === null || c === undefined ? '' : c).replace(/"/g, '""')}"`).join(",")
-            );
-            const csvString = "\uFEFF" + csvRows.join("\r\n");
-            const blob = new Blob([csvString], { type: "text/csv;charset=utf-8;" });
-            const link = document.createElement("a");
-            link.href = URL.createObjectURL(blob);
-            link.download = `${modePrefix}_${projCode}${sheetSuffix}.csv`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        }
-    }
-
+    document.getElementById('btn-print-filtered')?.addEventListener('click', () => AssemblyReports.preview(state.filteredAssemblies));
 
     const btnExportMissing = document.getElementById('btn-export-missing');
     if (btnExportMissing) {

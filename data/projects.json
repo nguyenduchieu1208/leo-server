@@ -1,6 +1,6 @@
 {
   "count": 16,
-  "updated_at": "2026-12-29 10:38:13",
+  "updated_at": "2026-12-30 17:41:10",
   "projects": [
     {
       "project_id": "A290",
@@ -95,10 +95,10 @@
       "display_name": "U285",
       "file_name": "U285PL.xlsx",
       "file_path": "data/U285.json",
-      "size_bytes": 7206895,
+      "size_bytes": 7227501,
       "total_assemblies": 447,
-      "completed_assemblies": 213,
-      "partial_assemblies": 138,
+      "completed_assemblies": 219,
+      "partial_assemblies": 132,
       "not_received_assemblies": 96
     },
     {
@@ -128,11 +128,11 @@
       "display_name": "U319",
       "file_name": "U319PL.xlsx",
       "file_path": "data/U319.json",
-      "size_bytes": 1466691,
-      "total_assemblies": 306,
+      "size_bytes": 1878218,
+      "total_assemblies": 330,
       "completed_assemblies": 5,
-      "partial_assemblies": 37,
-      "not_received_assemblies": 264
+      "partial_assemblies": 49,
+      "not_received_assemblies": 276
     },
     {
       "project_id": "U324",
