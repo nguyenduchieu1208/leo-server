@@ -51,6 +51,7 @@ from backend.cache import (
     warm_up_cache, 
     clear_all_cache
 )
+from backend.checklist_export import export_checklist, select_assemblies
 from backend.exporter import (
     export_project_excel, 
     export_project_csv, 
@@ -129,6 +130,14 @@ async def serve_style_css():
 @app.get("/app.js")
 async def serve_app_js():
     return FileResponse(os.path.join(FRONTEND_DIR, "app.js"), media_type="application/javascript")
+
+@app.get("/assembly-reports.js")
+async def serve_assembly_reports():
+    return FileResponse(os.path.join(FRONTEND_DIR, "assembly-reports.js"), media_type="application/javascript")
+
+@app.get("/report-schema.json")
+async def serve_report_schema():
+    return FileResponse(os.path.join(FRONTEND_DIR, "report-schema.json"), media_type="application/json")
 
 @app.get("/logo.png")
 async def serve_logo_png():
@@ -383,6 +392,8 @@ async def get_project_data(
                 target_path = p["file_path"]
                 break
                 
+    if (file_path or project_id) and (not target_path or not os.path.exists(target_path)):
+        raise HTTPException(status_code=404, detail="Không tìm thấy file Excel đã chọn")
     if not target_path or not os.path.exists(target_path):
         projects = list_available_projects(DATA_FOLDER)
         if projects:
@@ -570,6 +581,8 @@ async def export_data_endpoint(
     mode: str = Query("missing"), # 'missing' hoặc 'full'
     sheet_name: Optional[str] = Query(None), # Tên sheet cụ thể (vd: T5P1) hoặc None (tất cả)
     target_sheet: Optional[str] = Query(None), # Bí danh tương thích
+    assembly_id: Optional[str] = Query(None),
+    layout: str = Query("checklist"),
     format: str = Query("xlsx") # 'xlsx' hoặc 'csv'
 ):
     """
@@ -581,6 +594,8 @@ async def export_data_endpoint(
     if request.url.path.endswith("export-csv"):
         format = "csv"
 
+    if mode not in ("missing", "full") or format not in ("xlsx", "csv") or layout not in ("checklist", "legacy"):
+        raise HTTPException(status_code=400, detail="Chế độ xuất không hợp lệ")
     eff_sheet = target_sheet or sheet_name
     target_path = None
     if file_path:
@@ -595,6 +610,8 @@ async def export_data_endpoint(
                 target_path = p["file_path"]
                 break
                 
+    if (file_path or project_id) and (not target_path or not os.path.exists(target_path)):
+        raise HTTPException(status_code=404, detail="Không tìm thấy file Excel đã chọn")
     if not target_path or not os.path.exists(target_path):
         projects = list_available_projects(DATA_FOLDER)
         if projects:
@@ -604,12 +621,16 @@ async def export_data_endpoint(
 
     try:
         data = get_cached_project(target_path)
+        if assembly_id and not select_assemblies(data, eff_sheet, assembly_id):
+            raise HTTPException(status_code=404, detail="Không tìm thấy cấu kiện trong hạng mục đã chọn")
+        if assembly_id:
+            data = {**data, "assemblies": select_assemblies(data, eff_sheet, assembly_id)}
         proj_code = data.get("project_id", "DuAn")
         sheet_suffix = f"_{eff_sheet}" if eff_sheet and eff_sheet.lower() != "all" else "_TatCaHangMuc"
         mode_prefix = "BTP_FullTier" if mode == "full" else "BTP_ConThieu"
 
         if format.lower() == "csv":
-            csv_stream = export_project_csv(data, mode=mode, target_sheet=eff_sheet)
+            csv_stream = export_checklist(data, mode, eff_sheet, assembly_id, "csv") if layout == "checklist" else export_project_csv(data, mode=mode, target_sheet=eff_sheet)
             filename = f"{mode_prefix}_{proj_code}{sheet_suffix}.csv"
             encoded_filename = urllib.parse.quote(filename)
             headers = {
@@ -621,7 +642,7 @@ async def export_data_endpoint(
                 headers=headers
             )
         else:
-            excel_stream = export_project_excel(data, mode=mode, target_sheet=eff_sheet)
+            excel_stream = export_checklist(data, mode, eff_sheet, assembly_id) if layout == "checklist" else export_project_excel(data, mode=mode, target_sheet=eff_sheet)
             filename = f"{mode_prefix}_{proj_code}{sheet_suffix}.xlsx"
             encoded_filename = urllib.parse.quote(filename)
             headers = {
@@ -632,6 +653,8 @@ async def export_data_endpoint(
                 media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                 headers=headers
             )
+    except HTTPException:
+        raise
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Lỗi xuất file: {str(e)}")
 

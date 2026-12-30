@@ -203,6 +203,28 @@ def detect_bom_columns(ws, max_scan_rows: int = 15) -> Tuple[int, Dict[str, int]
             header_row = r
             best_map = temp_map
             
+    # Extra columns in the user's A:AG checklist. Never infer process data
+    # from a positional default: an absent source column stays blank.
+    optional_headers = {
+        'category': ['danh mục', 'danh muc'],
+        'drilling': ['khoan lỗ', 'khoan lo'],
+        'rolling': ['lốc tròn (uốn cong)', 'lốc tròn', 'uốn cong'],
+        'bending': ['sấn', 'san'],
+        'bevel': ['vát mép & cắt miệng', 'vát mép'],
+        'machining': ['gia công cơ khí (machine)', 'gia công cơ khí'],
+        'shape_fabrication': ['tổ hợp thép hình'],
+        'fabrication_purchasing': ['fabrication or purchasing'],
+        'cutting_no': ['cutting no', 'cutting no.'],
+        'qty_unit_1': ["q'ty unit 1", 'qty unit 1'],
+        'date_issue': ['date issue'],
+        'remain_unit_1': ["remain unit 1 (t'qty-q'ty)", 'remain unit 1'],
+    }
+    for c in range(1, ws.max_column + 1):
+        label = re.sub(r'\s+', ' ', str(ws.cell(header_row, c).value or '')).strip().lower()
+        for key, labels in optional_headers.items():
+            if label in labels:
+                best_map[key] = c
+
     defaults = {
         "dwg": 2,
         "assembly": 3,
@@ -676,6 +698,18 @@ def _parse_bom_part_entry(ws_bom, r: int, col_map: Dict[str, int], btp_data: Opt
         "is_fully_received": da_nhan >= tqty_val and tqty_val > 0
     }
 
+    for key in ('category', 'drilling', 'rolling', 'bending', 'bevel', 'machining',
+                'shape_fabrication', 'fabrication_purchasing', 'cutting_no',
+                'qty_unit_1', 'date_issue', 'remain_unit_1', 'set'):
+        if key in col_map:
+            value = ws_bom.cell(r, col_map[key]).value
+            if isinstance(value, (datetime.datetime, datetime.date)):
+                value = value.strftime('%d/%m/%Y')
+            elif value is not None and not isinstance(value, (str, int, float, bool)):
+                value = str(value)
+            if value is not None:
+                part_entry[key] = value
+
     current_assy["parts"].append(part_entry)
 
     for d_str, q_rec in dates_received.items():
@@ -1008,6 +1042,7 @@ def parse_project_details(file_path: str) -> Dict[str, Any]:
     }
 
     return {
+        "data_schema_version": 2,
         "project_id": project_code,
         "file_path": file_path,
         "bom_sheets": bom_sheets,

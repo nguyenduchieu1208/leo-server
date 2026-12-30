@@ -51,7 +51,7 @@ def build_static_package():
 
     # 2. Sao chép các file frontend sang online_247
     print("[1/4] Đóng gói giao diện Frontend...")
-    for filename in ["index.html", "style.css", "app.js", "logo.png", "admin.html", "404.html"]:
+    for filename in ["index.html", "style.css", "app.js", "assembly-reports.js", "report-schema.json", "logo.png", "admin.html", "404.html"]:
         src = os.path.join(FRONTEND_DIR, filename)
         dst = os.path.join(OUTPUT_DIR, filename)
         if os.path.exists(src):

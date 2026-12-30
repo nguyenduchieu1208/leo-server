@@ -510,3 +510,96 @@ input:focus-visible {
     }
 }
 
+
+/* Assembly workspace and print reports */
+body { background: #f3f6f9; color: #172d45; }
+body > header { border-top: 4px solid #176b70; }
+body > header h1 { letter-spacing: -.025em; }
+#filter-panel-card { border-color: #d6e0e8; box-shadow: 0 3px 14px #173b5508; }
+#filter-top-bar { background: #eaf0f4; }
+#input-search, #compact-input-search { border-color: #a7c4ca; background: #fbfdfd; }
+#input-search:focus, #compact-input-search:focus { outline: 2px solid #17838a; outline-offset: 2px; }
+.workspace-heading { display:flex; align-items:center; justify-content:space-between; gap:20px; padding:18px 0 8px; }
+.workspace-eyebrow { font-size:10px; font-weight:800; letter-spacing:.16em; color:#176b70; margin:0 0 7px; }
+.workspace-heading h1 { font-size:28px; line-height:1.2; font-weight:800; letter-spacing:-.04em; color:#173b55; margin:0 0 8px; }
+.workspace-heading p:not(.workspace-eyebrow) { font-size:13px; color:#64748b; }
+.report-primary { background:#176b70 !important; color:white !important; border:1px solid #176b70 !important; font-weight:700; border-radius:9px; padding:10px 15px; font-size:12px; cursor:pointer; }
+.report-primary:hover { background:#12565a !important; }
+.report-scope-help { color:#64748b; font-size:11px; line-height:1.6; padding:0 4px; }
+.assembly-card { border-color:#d6e0e8; border-radius:12px; box-shadow:0 2px 5px #173b5505; }
+.assembly-card:hover { border-color:#8fb5bd; }
+.assembly-card .assy-header { border-left:4px solid #176b70; }
+.assembly-card .assy-header:focus-visible { outline:3px solid #17838a; outline-offset:-3px; }
+.assembly-actions { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:8px 16px; background:#f8fafb; border-top:1px solid #e6edf2; }
+.assembly-actions span { font-size:11px; color:#64748b; }
+.assembly-actions button, .parts-scope-notice button { background:white; border:1px solid #b8ced3; border-radius:7px; padding:7px 11px; color:#176b70; font-size:11px; font-weight:750; cursor:pointer; flex-shrink:0; }
+.assembly-actions button:hover, .parts-scope-notice button:hover { background:#e7f3f2; }
+.parts-scope-notice { display:flex; justify-content:space-between; align-items:center; gap:12px; background:#eaf4f4; border:1px solid #c7dfdf; border-radius:8px; padding:8px 12px; margin-bottom:9px; font-size:12px; color:#245760; }
+.search-hit { background:#fef0b6; color:#704900; border-radius:3px; padding:1px 2px; }
+#assembly-report-dialog { width:min(1280px, 96vw); max-height:94vh; margin:auto; padding:0; border:0; border-radius:14px; background:#e7edf2; box-shadow:0 24px 90px #10293a55; }
+#assembly-report-dialog::backdrop { background:#10253599; backdrop-filter:blur(3px); }
+.report-toolbar { position:sticky; top:0; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; background:#fff; border-bottom:1px solid #cbd5e1; padding:16px 20px; z-index:2; }
+.report-toolbar h2 { margin:0 0 4px; font-size:16px; font-weight:800; color:#173b55; }
+.report-toolbar p { margin:0; font-size:11px; color:#64748b; }
+.report-toolbar-actions { display:flex; gap:7px; flex-wrap:wrap; }
+.report-toolbar button { border:1px solid #cbd5e1; background:white; border-radius:7px; padding:9px 12px; font-size:12px; font-weight:650; cursor:pointer; }
+#assembly-report-pages { padding:24px; overflow-x:auto; }
+.assembly-print-sheet { background:#fff; color:#172d45; padding:28px; margin-bottom:24px; font-family:Arial,sans-serif; min-width:850px; box-shadow:0 3px 18px #173b550a; }
+.print-brand { color:#176b70; font-size:22px; font-weight:900; border-bottom:2px solid #176b70; padding-bottom:12px; display:flex; align-items:center; justify-content:space-between; }
+.print-brand span { font-size:10px; letter-spacing:.12em; font-weight:600; }
+.assembly-print-sheet h2 { margin:18px 0 5px; font-size:21px; font-weight:750; }
+.assembly-print-sheet h3 { margin:0 0 15px; font-size:17px; font-weight:750; overflow-wrap:anywhere; }
+.print-meta { display:flex; flex-wrap:wrap; gap:8px 24px; font-size:11px; margin-bottom:15px; }
+.print-totals { display:flex; justify-content:space-between; gap:12px; padding:12px; background:#eef4f7; border:1px solid #cbd5e1; font-size:12px; }
+.print-caption { font-size:10px; color:#64748b; margin:12px 0; }
+.assembly-print-sheet table { border-collapse:collapse; width:100%; table-layout:fixed; font-size:10px; line-height:1.4; }
+.assembly-print-sheet th, .assembly-print-sheet td { border:1px solid #b7c6d0; padding:7px; vertical-align:top; overflow-wrap:anywhere; }
+.assembly-print-sheet th { background:#e6eef3; color:#173b55; font-weight:750; text-align:left; }
+.assembly-print-sheet th:nth-child(1) { width:4%; }
+.assembly-print-sheet th:nth-child(2) { width:19%; }
+.assembly-print-sheet th:nth-child(3) { width:14%; }
+.assembly-print-sheet th:nth-child(4) { width:6%; }
+.assembly-print-sheet th:nth-child(5), .assembly-print-sheet th:nth-child(6), .assembly-print-sheet th:nth-child(7) { width:7%; }
+.assembly-print-sheet th:nth-child(8) { width:19%; }
+.assembly-print-sheet th:nth-child(9) { width:17%; }
+.assembly-print-sheet small { display:block; font-size:9px; color:#52677b; margin-top:4px; line-height:1.4; }
+.assembly-print-sheet .num { text-align:right; font-variant-numeric:tabular-nums; }
+.assembly-print-sheet .missing, .assembly-print-sheet .receipt-warning { color:#a83223; font-weight:700; }
+.assembly-print-sheet .complete { color:#176b4a; }
+.receipt-line { display:flex; justify-content:space-between; gap:8px; white-space:nowrap; }
+.print-signatures { display:flex; justify-content:space-around; text-align:center; padding:24px 0 38px; font-size:11px; font-weight:700; break-inside:avoid; }
+@media (max-width:640px) {
+    .workspace-heading { align-items:flex-start; flex-direction:column; gap:12px; }
+    .workspace-heading h1 { font-size:24px; }
+    .assembly-actions { flex-wrap:wrap; padding:8px 12px; }
+    .parts-scope-notice { flex-wrap:wrap; }
+    #assembly-report-pages { padding:8px; }
+    .report-toolbar { padding:12px; }
+    #sticky-control-panel { position:relative !important; }
+}
+@media print {
+    @page { size:A4 landscape; margin:10mm; }
+    body:has(#assembly-report-dialog[open]) { background:white !important; overflow:visible !important; height:auto !important; display:block !important; }
+    body:has(#assembly-report-dialog[open]) > :not(#assembly-report-dialog) { display:none !important; }
+    #assembly-report-dialog[open] { position:static !important; display:block !important; width:100% !important; max-width:none !important; height:auto !important; max-height:none !important; margin:0 !important; padding:0 !important; border:0 !important; overflow:visible !important; background:white !important; box-shadow:none !important; }
+    #assembly-report-dialog::backdrop { display:none; }
+    #assembly-report-dialog .report-toolbar { display:none !important; }
+    #assembly-report-pages { padding:0 !important; overflow:visible !important; }
+    .assembly-print-sheet { min-width:0 !important; width:100%; margin:0; padding:0; box-shadow:none; break-after:page; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .assembly-print-sheet:last-child { break-after:auto; }
+    .assembly-print-sheet thead { display:table-header-group; }
+    .assembly-print-sheet tr { break-inside:avoid; }
+    .assembly-print-sheet h2, .assembly-print-sheet h3, .print-meta, .print-totals { break-after:avoid; }
+}
+
+/* Keep the working area prominent and remove repeated navigation controls. */
+#filter-top-bar { background:#eef4f7 !important; padding-top:8px !important; padding-bottom:8px !important; }
+#filter-top-bar .text-slate-800, #filter-top-bar .text-slate-400 { color:#52677b !important; }
+#filter-top-bar button { background:white !important; color:#245760 !important; box-shadow:none !important; border:1px solid #c9dce1 !important; }
+#btn-switch-to-dvg, #btn-switch-to-qlda, #btn-switch-to-dashboard { display:none !important; }
+#qlda-announcement-card { padding:10px 14px !important; background:#fffdf7 !important; box-shadow:none !important; }
+#qlda-announcement-card > div:first-child { border:0 !important; padding-bottom:0 !important; }
+#qlda-announcement-card h3 { font-size:12px !important; }
+main > section.grid > div { min-height:100px !important; padding:12px 16px !important; }
+#filter-full-content input, #filter-full-content select { min-height:38px !important; }
+@media print { #assembly-report-dialog .print-brand { color:#176b70 !important; } }

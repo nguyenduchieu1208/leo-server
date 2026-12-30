@@ -88,6 +88,8 @@ def get_cached_project(file_path: str, force_reload: bool = False) -> Dict[str, 
             if abs(cached_mtime - current_mtime) < 0.01:
                 try:
                     data = json.loads(cached_json)
+                    if data.get("data_schema_version", 0) < 2:
+                        raise ValueError("Refresh checklist source fields")
                     json_bytes = cached_json.encode("utf-8")
                     with _RAM_LOCK:
                         _RAM_CACHE[file_path] = {
